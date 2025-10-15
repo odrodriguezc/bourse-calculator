@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stop‑Loss Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">Stop‑Loss Calculator</div>
+    <div class="subtitle">Compute stop prices from an amount or a percent (entry‑based) or set a trailing stop from the current price. Long and short supported. Negative values accepted to tolerate losses.</div>
+
+    <div class="grid">
+      <form id="form" class="card" onsubmit="event.preventDefault()">
+        <div class="section-title">Position</div>
+        <div class="row">
+          <div>
+            <label for="side">Side</label>
+            <div class="radio-group" id="side">
+              <label class="radio"><input type="radio" name="side" value="long" checked> Long (buy)</label>
+              <label class="radio"><input type="radio" name="side" value="short"> Short (sell)</label>
+            </div>
+          </div>
+          <div>
+            <label for="mode">Mode</label>
+            <select id="mode" class="select">
+              <option value="amount" selected>Lock a P&L amount (€)</option>
+              <option value="percent">Lock a P&L percent (from entry)</option>
+              <option value="trailing">Trailing stop (% from current price)</option>
+            </select>
+            <div class="help">Choose how you want the stop to be computed.</div>
+          </div>
+        </div>
+
+        <div class="section-title">Inputs</div>
+        <div class="row">
+          <div>
+            <label for="entry">Entry price (P₀)</label>
+            <input class="input" id="entry" type="number" step="0.0001" min="0" placeholder="e.g. 100" value="100" required />
+          </div>
+          <div>
+            <label for="qty">Quantity (Q)</label>
+            <input class="input" id="qty" type="number" step="0.0001" min="0.00000001" placeholder="e.g. 1" value="1" required />
+          </div>
+        </div>
+
+        <div class="row" id="current-row">
+          <div>
+            <label for="current">Current price (P<sub>c</sub>)</label>
+            <input class="input" id="current" type="number" step="0.0001" min="0" placeholder="Needed for trailing" value="120" />
+            <div class="help">Only required in <strong>Trailing</strong> mode.</div>
+          </div>
+          <div>
+            <label for="percent">Percent (%)</label>
+            <input class="input" id="percent" type="number" step="0.01" placeholder="e.g. 10 for 10%" value="10" />
+            <div class="help">Use for <strong>Percent</strong> or <strong>Trailing</strong> mode. In Percent mode, values can be <strong>negative</strong> (accepting a loss). In Trailing, percent must be ≥ 0.</div>
+          </div>
+        </div>
+
+        <div class="row" id="amount-row">
+          <div>
+            <label for="amount">Amount to lock (G€)</label>
+            <input class="input" id="amount" type="number" step="0.01" placeholder="e.g. 10" value="10" />
+            <div class="help">Total P&L you want to realize at the stop. Can be <strong>negative</strong> if you tolerate a loss.</div>
+          </div>
+          <div>
+            <label for="tick">Price tick size (optional)</label>
+            <input class="input" id="tick" type="number" step="0.0001" min="0" placeholder="e.g. 0.01" />
+            <div class="help">If set, results are rounded to the nearest multiple of this tick.</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="calc">Calculate</button>
+          <button type="button" class="btn secondary" id="reset">Reset</button>
+        </div>
+
+        <div class="footer">
+          Formulas: Long → Amount: <code>Pstop = P0 + (G/Q)</code> (G can be negative); Percent: <code>Pstop = P0×(1+g)</code> (g can be negative). Trailing: <code>Pstop = Pc×(1−t)</code> (t ≥ 0). For Short, signs are inverted.
+        </div>
+      </form>
+
+      <div class="card" aria-live="polite" aria-atomic="true">
+        <div class="section-title">Results</div>
+        <div id="badges" style="margin-bottom:10px"></div>
+        <div class="result" id="result">
+          <div class="hint">Fill the inputs and hit <strong>Calculate</strong> to see the stop price and derived stats.</div>
+        </div>
+        <div class="actions hidden" id="copy-actions">
+          <button type="button" class="btn" id="copy">Copy stop price</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p><strong>Notes:</strong> Stops may execute at worse prices due to gaps and slippage. Use stop‑limit if you require a minimum price (risk of non‑execution). This tool does no fee modeling.</p>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
