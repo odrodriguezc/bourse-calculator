@@ -1,41 +1,56 @@
-# Bourse Calculator
+# Stop‑Loss Calculator
 
-A small, focused calculator for financial/bourse-related computations (returns, positions, fees). Designed to be simple, scriptable and easy to extend.
+A small client‑side tool to compute stop prices and derived P&L statistics for long and short positions.
+This is a browser-only HTML+JS app — open index.html in a web browser to use it (no server or build step).
 
 ## Features
-- Calculate P&L, returns and position sizing
-- Small, testable modules suitable for automation or embedding in other tools
+- Compute stop price for Long or Short positions.
+- Three modes: Lock an absolute amount (amount), lock a percent from entry (percent), or set a trailing stop from current price (trailing).
+- Optional tick rounding for the stop price.
+- Displays P&L at stop (absolute and percent), distance from entry and trailing distance when applicable.
+- Copy the rounded stop price to clipboard from the UI.
 
-## Quick start
+## How to use
+1. Open the project `index.html` in a web browser.
+2. Fill the form controls:
+   - Side: Long (buy) or Short (sell).
+   - Mode: 
+     - "Lock a P&L amount (€)" — use the Amount field.
+     - "Lock a P&L percent (from entry)" — use the Percent field.
+     - "Trailing stop (% from current price)" — use Current price and Percent.
+   - Entry price (P₀): entry price per unit.
+   - Quantity (Q): number of units.
+   - Current price (Pc): required for Trailing mode.
+   - Percent (%): percent value (10 → 10%). In Percent mode it may be negative; in Trailing it must be ≥ 0.
+   - Amount (G€): absolute amount to lock (can be negative to tolerate a loss) — used in Amount mode.
+   - Price tick size (optional): round stop to nearest multiple of this tick.
+3. Click "Calculate" to compute and display results.
+4. Use "Copy stop price" to copy the rounded stop price to clipboard (if the browser allows it).
+5. Click "Reset" to restore the form defaults shown in the page.
 
-Prerequisites:
-- Browser with JavaScript support (for web version)
+## Formulas
+(Shown in the app footer)
+- Long, Amount: Pstop = P0 + (G / Q)
+- Long, Percent: Pstop = P0 × (1 + g)
+- Trailing (Long): Pstop = Pc × (1 − t)
+- For Short, the signs invert accordingly.
 
-## Usage
+## Validation (as implemented)
+- Entry price must be > 0.
+- Quantity must be > 0.
+- Amount is required in Amount mode (can be negative).
+- Percent is required in Percent mode (can be negative).
+- Trailing mode requires a valid current price (Pc > 0) and percent ≥ 0.
+- Tick size, if provided, must be non‑negative.
 
-Basic usage examples (adjust to actual CLI or module API):
-- As browser script
-```html
-<script src="path/to/calculator.js"></script>
-
-- As a module (Node.js example)
-```js
-const calc = require('./src/calculator');
-const result = calc.compute({ entry: 100, exit: 120, qty: 10, fee: 0.1 });
-console.log(result);
-```
-
-## Installation
-- Clone the repo: `git clone <repo-url>`
-
-## Configuration
+## Notes & limitations
+- Purely client‑side; works by opening index.html in a browser.
+- Does not model fees, slippage or gap risk; actual execution prices may differ.
+- Clipboard access depends on browser permissions.
 
 ## Contributing
-- Fork the repo, create a branch, add tests, and open a PR
-- Keep changes small and focused; include unit tests for new logic
+Small changes and bug reports are welcome. Open an issue or submit a PR.
 
 ## License
-Add your project's license here (e.g. MIT). Update LICENSE file as needed.
+This project is licensed under the MIT License — see the accompanying LICENSE file for the full text.
 
-## Contact
-Open issues or pull requests on the repository for questions or feature requests.
